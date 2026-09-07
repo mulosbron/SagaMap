@@ -8,7 +8,7 @@ void main() {
       final now = DateTime.utc(2026, 4, 28, 20);
 
       final result = useCase.execute(
-        currentProgress: SagaProgress.initial(),
+        currentProgress: _reached(0),
         levelId: 0,
         globalSeed: 7,
         now: now,
@@ -92,7 +92,7 @@ void main() {
       // coerced rather than propagated. The guard is a runtime clamp, not a
       // release-stripped assert.
       final tooMany = useCase.execute(
-        currentProgress: SagaProgress.initial(),
+        currentProgress: _reached(0),
         levelId: 0,
         globalSeed: 7,
         stars: 5,
@@ -100,7 +100,7 @@ void main() {
       expect(tooMany.nextProgress.levels[0]?.stars, kMaxLevelStars);
 
       final negative = useCase.execute(
-        currentProgress: SagaProgress.initial(),
+        currentProgress: _reached(0),
         levelId: 0,
         globalSeed: 7,
         stars: -3,
@@ -143,7 +143,7 @@ void main() {
       const useCase = CompleteLevelUseCase();
 
       final first = useCase.execute(
-        currentProgress: SagaProgress.initial(),
+        currentProgress: _reached(14),
         levelId: 14,
         globalSeed: 99,
       );
@@ -205,22 +205,21 @@ void main() {
 
     test('returns boss reward only on boss levels', () {
       const useCase = CompleteLevelUseCase();
-      final initial = SagaProgress.initial();
 
       final nonBoss = useCase.execute(
-        currentProgress: initial,
+        currentProgress: _reached(9),
         levelId: 9,
         globalSeed: 99,
       );
       // The 15th level a player sees, zero-based.
       final boss = useCase.execute(
-        currentProgress: initial,
+        currentProgress: _reached(14),
         levelId: 14,
         globalSeed: 99,
       );
       // Where 1.x wrongly put the boss: the 16th node, difficulty 1.
       final formerBoss = useCase.execute(
-        currentProgress: initial,
+        currentProgress: _reached(15),
         levelId: 15,
         globalSeed: 99,
       );
@@ -234,23 +233,22 @@ void main() {
       // The escape hatch ADR-0002 promises: a host that already paid out at
       // ids 15/30/45 injects the old rule and nothing moves under its players.
       const legacy = CompleteLevelUseCase(bossRule: _legacyBossRule);
-      final initial = SagaProgress.initial();
 
       expect(
         legacy
-            .execute(currentProgress: initial, levelId: 15, globalSeed: 99)
+            .execute(currentProgress: _reached(15), levelId: 15, globalSeed: 99)
             .reward,
         isNotNull,
       );
       expect(
         legacy
-            .execute(currentProgress: initial, levelId: 14, globalSeed: 99)
+            .execute(currentProgress: _reached(14), levelId: 14, globalSeed: 99)
             .reward,
         isNull,
       );
       expect(
         legacy
-            .execute(currentProgress: initial, levelId: 0, globalSeed: 99)
+            .execute(currentProgress: _reached(0), levelId: 0, globalSeed: 99)
             .reward,
         isNull,
       );
@@ -276,23 +274,22 @@ void main() {
         bossRule: _everySeventh,
         lootTable: fakeTable,
       );
-      final initial = SagaProgress.initial();
 
       expect(
         useCase
-            .execute(currentProgress: initial, levelId: 7, globalSeed: 1)
+            .execute(currentProgress: _reached(7), levelId: 7, globalSeed: 1)
             .reward,
         isNotNull,
       );
       expect(
         useCase
-            .execute(currentProgress: initial, levelId: 8, globalSeed: 1)
+            .execute(currentProgress: _reached(8), levelId: 8, globalSeed: 1)
             .reward,
         isNull,
       );
       expect(
         useCase
-            .execute(currentProgress: initial, levelId: 15, globalSeed: 1)
+            .execute(currentProgress: _reached(15), levelId: 15, globalSeed: 1)
             .reward,
         isNull,
       );
@@ -307,7 +304,7 @@ void main() {
       for (var levelId = 0; levelId < 40; levelId++) {
         final reward = useCase
             .execute(
-              currentProgress: SagaProgress.initial(),
+              currentProgress: _reached(levelId),
               levelId: levelId,
               globalSeed: 4242,
             )
@@ -319,13 +316,12 @@ void main() {
 
     test('the no-argument constructor keeps the default behaviour', () {
       const injected = CompleteLevelUseCase();
-      final initial = SagaProgress.initial();
 
       // Whatever `isBossLevel` says today, the defaulted use case agrees with
       // it — the point is that injection did not shift the default.
       for (var levelId = 0; levelId < 40; levelId++) {
         final result = injected.execute(
-          currentProgress: initial,
+          currentProgress: _reached(levelId),
           levelId: levelId,
           globalSeed: 7,
         );
@@ -344,7 +340,7 @@ void main() {
         expect(
           useCase
               .execute(
-                currentProgress: SagaProgress.initial(),
+                currentProgress: _reached(levelId),
                 levelId: levelId,
                 globalSeed: 7,
               )
@@ -363,7 +359,7 @@ void main() {
       );
 
       final first = useCase.execute(
-        currentProgress: SagaProgress.initial(),
+        currentProgress: _reached(2),
         levelId: 2,
         globalSeed: 7,
       );
@@ -385,7 +381,7 @@ void main() {
 
       expect(
         () => useCase.execute(
-          currentProgress: SagaProgress.initial(),
+          currentProgress: _reached(1),
           levelId: 1,
           globalSeed: 7,
         ),
@@ -408,7 +404,7 @@ void main() {
 
       expect(
         () => useCase.execute(
-          currentProgress: SagaProgress.initial(),
+          currentProgress: _reached(1),
           levelId: 1,
           globalSeed: 7,
         ),
@@ -444,12 +440,12 @@ void main() {
 
       for (var levelId = 0; levelId < 30; levelId++) {
         final first = useCase.execute(
-          currentProgress: SagaProgress.initial(),
+          currentProgress: _reached(levelId),
           levelId: levelId,
           globalSeed: 31337,
         );
         final second = useCase.execute(
-          currentProgress: SagaProgress.initial(),
+          currentProgress: _reached(levelId),
           levelId: levelId,
           globalSeed: 31337,
         );
@@ -458,6 +454,136 @@ void main() {
       }
     });
   });
+
+  group('the guards that ship by default', () {
+    test('enforceUnlockOrder is on out of the box', () {
+      // T-11: it used to be an execute parameter defaulting to false, so the
+      // shipped configuration accepted any level id and the guard was
+      // something a host had to remember at five call sites.
+      const useCase = CompleteLevelUseCase();
+      expect(useCase.enforceUnlockOrder, isTrue);
+
+      final result = useCase.execute(
+        currentProgress: SagaProgress.initial(),
+        levelId: 500,
+        globalSeed: 42,
+      );
+
+      expect(result.outcome, CompleteLevelOutcome.rejectedUnreached);
+      expect(result.nextProgress.levels.containsKey(500), isFalse);
+      expect(result.reward, isNull);
+    });
+
+    test('a call may still opt out for one jump', () {
+      const useCase = CompleteLevelUseCase();
+
+      final result = useCase.execute(
+        currentProgress: SagaProgress.initial(),
+        levelId: 500,
+        globalSeed: 42,
+        enforceUnlockOrder: false,
+      );
+
+      expect(result.outcome, CompleteLevelOutcome.applied);
+      expect(
+        result.nextProgress.levels[500]?.state,
+        LevelCompletionState.completed,
+      );
+    });
+
+    test('an instance may be built with the guard off', () {
+      const useCase = CompleteLevelUseCase(enforceUnlockOrder: false);
+
+      final result = useCase.execute(
+        currentProgress: SagaProgress.initial(),
+        levelId: 500,
+        globalSeed: 42,
+      );
+
+      expect(result.outcome, CompleteLevelOutcome.applied);
+    });
+
+    test('a negative level is refused whatever the guard says', () {
+      const useCase = CompleteLevelUseCase(enforceUnlockOrder: false);
+
+      final result = useCase.execute(
+        currentProgress: SagaProgress.initial(),
+        levelId: -5,
+        globalSeed: 42,
+      );
+
+      expect(result.outcome, CompleteLevelOutcome.rejectedUnreached);
+      expect(result.nextProgress.levels.containsKey(-5), isFalse);
+    });
+  });
+
+  group('the sharp edges that remain', () {
+    test('rollBossReward mints twice when called directly', () {
+      // T-11.05: pinned, not fixed. rollBossReward is a public, unguarded mint
+      // and its doc comment now says so in full. This test exists so the edge
+      // cannot quietly get sharper.
+      final first = rollBossReward(levelId: 14, globalSeed: 7);
+      final second = rollBossReward(levelId: 14, globalSeed: 7);
+
+      expect(first.itemId, second.itemId);
+      expect(first.obtainedFromLevelId, second.obtainedFromLevelId);
+    });
+
+    test('two execute calls on one snapshot both mint', () {
+      // T-13: the first-clear guard reads the snapshot passed in, so two calls
+      // against the same currentProgress both see an uncompleted level. Making
+      // this structurally impossible needs the use case to own the inventory
+      // write (ADR-0003, deferred to 2.1.0); until then the invariant is
+      // documented on CompleteLevelResult.reward and pinned here.
+      const useCase = CompleteLevelUseCase();
+      final snapshot = SagaProgress(
+        currentMaxUnlockedLevelId: 14,
+        levels: {
+          14: const LevelProgress(
+            levelId: 14,
+            state: LevelCompletionState.unlocked,
+          ),
+        },
+      );
+
+      final a = useCase.execute(
+        currentProgress: snapshot,
+        levelId: 14,
+        globalSeed: 7,
+      );
+      final b = useCase.execute(
+        currentProgress: snapshot,
+        levelId: 14,
+        globalSeed: 7,
+      );
+
+      expect(a.reward, isNotNull);
+      expect(b.reward?.itemId, a.reward?.itemId);
+
+      // Threading the first result into the second closes it.
+      final c = useCase.execute(
+        currentProgress: a.nextProgress,
+        levelId: 14,
+        globalSeed: 7,
+      );
+      expect(c.reward, isNull);
+    });
+  });
+}
+
+/// Progress in which [levelId] has actually been reached, so the default
+/// `enforceUnlockOrder` guard lets it be completed. These tests are about what
+/// a completion *rewards*, not about progression order.
+SagaProgress _reached(int levelId) {
+  return SagaProgress(
+    currentMaxUnlockedLevelId: levelId,
+    levels: {
+      levelId: LevelProgress(
+        levelId: levelId,
+        state: LevelCompletionState.unlocked,
+      ),
+    },
+  );
 }
 
 bool _everySeventh(int levelId) => levelId > 0 && levelId % 7 == 0;

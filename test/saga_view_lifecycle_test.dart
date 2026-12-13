@@ -290,4 +290,47 @@ void main() {
           'controller swap',
     );
   });
+
+  testWidgets(
+      'swapping to an already-initialized controller applies opening scroll',
+      (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.reset);
+
+    final first = _mapController(seed: 5, chunks: 5);
+    final second = _mapController(seed: 99, chunks: 5);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+
+    // Pre-initialize the second controller before it is mounted into the view.
+    await second.initialize();
+    expect(second.loadedChunkCount, 5);
+
+    Widget buildWith(SagaInfiniteMapController controller,
+            {double? initialPathPosition}) =>
+        MaterialApp(
+          home: Scaffold(
+            body: SagaInfiniteMapView(
+              controller: controller,
+              chunkExtent: _chunkExtent,
+              chunkSpanNormalized: _config.spanForLevelCount(_levelsPerChunk),
+              lateralBounds: _config.lateralBounds,
+              biomeThemeResolver: const DefaultSagaBiomeThemeResolver(),
+              initialPathPosition: initialPathPosition,
+              nodeBuilder: (context, level, layout) =>
+                  SizedBox.expand(key: ValueKey('node-${level.id}')),
+            ),
+          ),
+        );
+
+    await tester.pumpWidget(buildWith(first, initialPathPosition: 0));
+    await tester.pumpAndSettle();
+    expect(offsetOf(tester), 0);
+
+    await tester.pumpWidget(buildWith(second, initialPathPosition: 25));
+    await tester.pumpAndSettle();
+
+    expect(offsetOf(tester), greaterThan(0));
+  });
 }

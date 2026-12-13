@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saga_map/saga_map.dart';
@@ -257,5 +259,61 @@ void main() {
 
     await tester.longPress(find.byType(GestureDetector).first);
     expect(longPressed, isNull);
+  });
+
+  test('disposing controller during in-flight loadMore does not throw',
+      () async {
+    final completer = Completer<List<LevelData>>();
+    final controller = SagaInfiniteMapController(
+      sectionsPerChunk: 5,
+      initialChunkCount: 1,
+      chunkLoader: (_, __) => completer.future,
+    );
+
+    final pending = controller.loadMore(count: 1);
+    controller.dispose();
+
+    completer.complete(const <LevelData>[]);
+    await pending;
+    expect(controller.loadedChunkCount, 0);
+  });
+
+  test('resetting controller discards stale in-flight loadMore results',
+      () async {
+    final firstLoad = Completer<List<LevelData>>();
+    var calls = 0;
+    final controller = SagaInfiniteMapController(
+      sectionsPerChunk: 1,
+      initialChunkCount: 1,
+      chunkLoader: (chunkIndex, _) {
+        calls++;
+        if (calls == 1) return firstLoad.future;
+        return [
+          LevelData(
+            id: 100 + chunkIndex,
+            position: const SagaPoint(0.5, 0),
+            biomeId: kBiomeIdDesert,
+          ),
+        ];
+      },
+    );
+    addTearDown(controller.dispose);
+
+    final staleLoad = controller.loadMore(count: 1);
+    controller.reset();
+    await controller.loadMore(count: 1);
+
+    firstLoad.complete(const [
+      LevelData(
+        id: 999,
+        position: SagaPoint(0.5, 0),
+        biomeId: kBiomeIdForest,
+      ),
+    ]);
+    await staleLoad;
+
+    expect(controller.loadedChunkCount, 1);
+    expect(controller.chunkLevels(0).single.id, 100);
+    expect(controller.isLoading, isFalse);
   });
 }

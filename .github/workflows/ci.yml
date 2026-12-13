@@ -28,10 +28,12 @@ jobs:
       # `example/` is a consumer of this package and the first thing a reader
       # copies from. It was analysed and formatted by nobody.
       - run: flutter pub get --directory example
-      - run: dart format --output=none --set-exit-if-changed lib test example/lib
+      - run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
       - run: flutter analyze
       - run: flutter analyze --no-fatal-infos example
       - run: flutter test
+      - run: flutter test
+        working-directory: example
 
       # Goldens are the one failure a log cannot explain, so keep the images.
       - name: Upload golden failures

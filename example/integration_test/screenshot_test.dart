@@ -113,19 +113,23 @@ void main() {
     await shoot(tester, 'demo_2_0_0_walked_path');
 
     // 2. Injectable rewards (110): a boss every fifth level instead of the
-    //    package's fifteenth, rolling the demo's own loot table. The square
-    //    nodes are the bosses the injected rule picked.
+    //    package's fifteenth, rolling the demo's own loot table. Clear level 5
+    //    so the square boss node, the drop banner, and `items 1` are all visible.
     await tapInSheet(tester, 'Custom rewards');
     await closeSheet(tester);
-    await tester.pumpAndSettle(const Duration(seconds: 1));
+    final bossNode = find.text('5');
+    if (bossNode.evaluate().isNotEmpty) {
+      await tester.tap(bossNode, warnIfMissed: false);
+      await tester.pumpAndSettle(const Duration(seconds: 4));
+    }
     await shoot(tester, 'demo_2_0_0_custom_rewards');
 
     // 3. Host-defined biome ids (130). Five realms, ten levels each, none of
     //    which the package ships a theme for. Background off, so the biome's
     //    own colour and its ambient wash are what you see; the letter on each
     //    node comes back out of the opaque `SagaBiomeTheme.assets` map.
-    await tapInSheet(tester, 'Host realms');
     await pickBackground(tester, 'None');
+    await tapInSheet(tester, 'Host realms');
     await closeSheet(tester);
     await tester.pumpAndSettle(const Duration(seconds: 1));
     await shoot(tester, 'demo_2_0_0_host_realms');

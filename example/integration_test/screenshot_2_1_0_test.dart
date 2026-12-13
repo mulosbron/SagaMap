@@ -95,10 +95,15 @@ void main() {
     await tester.pumpAndSettle();
 
     // 3. The star economy (220): five of the seven stars spent on the toll,
-    //    and the gate that held the character is open.
+    //    and the gate that held the character is open. Scroll slightly so
+    //    level 12 (where the gate sat) is visible alongside the HUD readout.
     await tapInSheet(tester, find.text('Normal'));
     await tapInSheet(tester, find.widgetWithText(ListTile, 'Pay the toll'));
     await closeSheet(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, -450));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -320));
+    await tester.pumpAndSettle();
     await shoot(tester, 'demo_2_1_0_star_toll');
 
     // 4. The Economy section, with the pity rule switched on (200).

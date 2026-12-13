@@ -508,6 +508,8 @@ class _SagaInfiniteMapViewState extends State<SagaInfiniteMapView> {
       oldWidget.controller.removeListener(_onControllerChanged);
       widget.controller.addListener(_onControllerChanged);
       _resetForNewWorld();
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _applyOpeningScroll());
       _kickStart?.cancel();
       _kickStart = Stream<void>.fromFuture(widget.controller.initialize())
           .listen((_) {});

@@ -2,6 +2,23 @@
 
 All notable changes to this package are documented in this file.
 
+## 2.1.1
+
+Patch release: bug fixes, demo and screenshot polish, documentation improvements, and pub.dev metadata. No breaking changes.
+
+### Fixed
+
+- **`SagaInfiniteMapController` async lifecycle races:** Guarded `loadMore` and `_scheduleReload` against `dispose()` during in-flight async chunk loads (preventing `ChangeNotifier` use-after-dispose errors) and added a generation counter incremented by `reset()` so stale pre-reset chunk loads can no longer overwrite a reset controller or clobber `isLoading`.
+- **Defensive `extra` deserialization:** `SagaProgress.fromJson` and `LevelProgress.fromJson` now skip non-`String` keys in untyped `Map` `extra` payloads instead of throwing a `TypeError`, matching `starsByMode` sanitization.
+- **Opening scroll on pre-initialized controller swap:** `SagaInfiniteMapView.didUpdateWidget` now schedules `_applyOpeningScroll()` when swapping to an already-initialized controller whose `initialize()` returns without notifying listeners.
+- **Example SVG & demo UI polish:** Inlined `<style>` attributes in `example/assets/svg/map_vertical.svg` and `map_horizontal.svg` (eliminating `flutter_svg` `<style/>` warnings and black polygon fills), moved the `Features` trigger into the status bar to eliminate HUD text clipping, and tuned `alongEdgeInsetFraction`, `episodeHeaderExtent`, and character `offset` to prevent episode header and node overlaps.
+- **Test & CI coverage:** Fixed off-screen tap miss on `Parallax background` in `example/test/demo_smoke_test.dart`, added `example/test` to CI `dart format` and `flutter test` steps, and updated `example/android` Gradle wrapper to 8.10.2 for Java 23 compatibility.
+
+### Changed
+
+- **README & screenshots:** Rebuilt README with badges, at-a-glance capability table, table of contents, compact hero showcase, section-aligned screenshots, and fixed 1-based level label in Quick Start. Recaptured all 11 device screenshots and updated 5 golden showcase renders with full-bleed framing.
+- **pub.dev metadata:** Added `topics` to `pubspec.yaml`.
+
 ## 2.1.0
 
 No breaking changes: a consumer on `^2.0.0` upgrades without touching its code.

@@ -1,116 +1,42 @@
 # saga_map
 
-`saga_map` is a Flutter package for building world-map style level progression UIs.
+[![CI](https://github.com/mulosbron/SagaMap/actions/workflows/ci.yml/badge.svg)](https://github.com/mulosbron/SagaMap/actions/workflows/ci.yml)
+[![pub package](https://img.shields.io/pub/v/saga_map.svg)](https://pub.dev/packages/saga_map)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-It provides:
+`saga_map` is a Flutter package for building responsive, world-map style level progression UIs — with custom host-provided art, deterministic world generation, a walking character, curved paths, gates, and a pluggable progression economy.
 
-- responsive layout policies
-- background layers (image, solid colour, multi-segment, or any widget you build)
-- interaction policy/handler primitives
-- level generation and progression utilities
-- a character that walks the path, in any visual format
-- curved paths, a walked/upcoming split, scenery, episode headers, parallax and gates
+## At a Glance
 
-## Screenshots
-
-The images below are the package's own rendering output (from the golden
-tests), so they show exactly what it draws.
-
-| Curved path (vertical) | Walked vs. upcoming | Curved path (horizontal) |
+| Capability | Provided by `saga_map` | Kept in host app |
 | --- | --- | --- |
-| ![Curved vertical path](docs/screenshots/curved_path_vertical.png) | ![Walked path lit up](docs/screenshots/walked_path.png) | ![Curved horizontal path](docs/screenshots/curved_path_horizontal.png) |
+| **Rendering & Layout** | Responsive breakpoints, vertical/horizontal/RTL paths, curved splines, pinch zoom, parallax, episode headers, bounded chunk memory | Node widgets, backgrounds (raster, gradient, SVG, Lottie, Rive) |
+| **Character & Motion** | Constant-speed arc-length path travel, walk/hop gaits, camera follow, gate barriers, dependency-free sprite sheet player | Avatar artwork / animations |
+| **Progression & Economy** | Deterministic seed generation, `CompleteLevelUseCase`, unlock guards, gates, star ledger (`spendStars`), replay modes (`starsByMode`), pity rules, loot odds | Persistence backend (`SagaProgressRepository`, `InventoryRepository`), server authority |
+| **Accessibility** | Level-order Tab traversal, Enter/Space/Shift+F10 shortcuts, Semantics labels & disabled states, 44dp min touch targets | Localised label strings |
 
-- **Curved path** — `pathCurvature` bends the line between nodes; the nodes
-  stay put. Continuous across chunk seams.
-- **Walked vs. upcoming** — the stretch the player has covered is drawn in the
-  bright colour, the road ahead dimmed, split exactly under the character.
+## Contents
 
-### New in 2.1.0
+- [Visual Showcase](#visual-showcase)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Level IDs](#level-ids)
+- [Versioning & Migration](#versioning)
+- [Main Features](#main-features)
+  - [Background layer](#background-layer) · [Orientation](#orientation) · [Responsive policies](#responsive-policies) · [Pinch zoom](#pinch-zoom)
+  - [Path roundness](#path-roundness) · [Accessibility](#accessibility) · [Bounded memory](#bounded-memory) · [Determinism](#determinism)
+  - [Rewards & Custom rules](#rewards) · [Pity](#pity) · [Character on the path](#character-on-the-path)
+  - [Scenery, headers & parallax](#walked-path-scenery-headers-parallax-gates) · [Biomes](#biomes) · [Gates](#gates)
+  - [Star economy](#star-economy) · [Replay modes](#replay-modes)
+- [Example App](#example-app) · [Testing](#testing)
 
-Photographs of the example app on a device, not golden renders — see
-[CONTRIBUTING.md](CONTRIBUTING.md#screenshots) for the difference.
+## Visual Showcase
 
-| Replay modes on the map | Mode scores side by side |
-| --- | --- |
-| ![Replay modes with distinct rings](docs/screenshots/demo_2_1_0_replay_modes.png) | ![Long-press dialog showing default and hard scores](docs/screenshots/demo_2_1_0_level_scores.png) |
+Photographs of the interactive example app (`cd example && flutter run`) alongside golden-test renders — see [CONTRIBUTING.md](CONTRIBUTING.md#screenshots).
 
-- **Replay modes (`starsByMode`)** — levels can be replayed under alternative mode
-  rules (e.g. `'hard'`) without overriding normal mode star counts or advancing the
-  unlock frontier.
-- **Per-mode star accounting** — `LevelProgress.starsFor(modeId)` inspects scores
-  per mode, keeping the progression history intact and cleanly separated.
-
-| The star economy | Economy toggles in the sheet |
-| --- | --- |
-| ![Stars spent on opening a gate toll](docs/screenshots/demo_2_1_0_star_toll.png) | ![Economy controls with pity rule](docs/screenshots/demo_2_1_0_feature_sheet.png) |
-
-- **Star economy (`spentStars` & `availableStars`)** — stars are no longer just an
-  ever-growing score; `SagaProgress.spendStars()` allows spending them on toll gates,
-  perks, or content unlocks.
-- **Pity rule and persistence injection** — `SagaPityRule` guarantees rare-or-better
-  loot drops after bad streaks, while `executeAndPersist` ties roll results directly
-  to an injected `InventoryRepository`.
-
-### New in 2.0.0
-
-Photographs of the example app on a device, not golden renders — see
-[CONTRIBUTING.md](CONTRIBUTING.md#screenshots) for the difference.
-
-| Host-defined realms | The realm turning over | The same stretch, built-in ids |
-| --- | --- | --- |
-| ![Five host realms, each with its own colour and ambient wash](docs/screenshots/demo_2_0_0_host_realms.png) | ![The biome changing every ten levels](docs/screenshots/demo_2_0_0_realm_cycle.png) | ![One biome across the whole stretch](docs/screenshots/demo_2_0_0_builtin_biomes.png) |
-
-- **Host-defined biome ids** — the demo passes five realm ids of its own to
-  `SagaMapConfig.biomeIds`, none of which the package ships a theme for. The
-  package cycles them and hands each back to the host's resolver.
-- **`biomeSpan` and the id count set the cycle together** — ten levels each
-  against five realms closes in fifty, so the middle image turns over twice in
-  one screen. The right-hand image is the same scroll position with the
-  built-in three ids at fifty levels each: one colour, all the way down.
-- **`SagaBiomeTheme.ambientTint`** — the wash over each realm, painted by the
-  chunk painter over the background and the path but under the node widgets.
-- **`SagaBiomeTheme.assets`** — the letter on each node is read back out of
-  that opaque map. The package carried it from the theme to the node builder
-  without ever looking inside.
-
-| Injected boss rule and loot table | The walked path | The feature sheet |
-| --- | --- | --- |
-| ![Square boss nodes every fifth level](docs/screenshots/demo_2_0_0_custom_rewards.png) | ![Completed levels lit with stars](docs/screenshots/demo_2_0_0_walked_path.png) | ![The 2.0.0 switches](docs/screenshots/demo_2_0_0_feature_sheet.png) |
-
-- **Injectable rewards** — the square nodes are bosses. The demo injects
-  `bossRule: (id) => id % 5 == 4` and its own `lootTable`, so bosses land every
-  fifth level instead of the package's fifteenth and drop the demo's own items.
-- **Gates** — the demo's gate sits at level 12 and starts closed. One predicate
-  drives all three consumers: the character stops before it, nodes past it stop
-  responding, and clearing level 11 no longer opens level 12.
-
-### New in 1.1.0
-
-| Level-anchored bands and host data | Episode header from the chunk context |
-| --- | --- |
-| ![atLevel bands, biome-tinted scenery and an extra-driven bookmark](docs/screenshots/features_1_1_0_decorations.png) | ![Episode header reporting stars earned in the chunk](docs/screenshots/features_1_1_0_episode_header.png) |
-
-- **Level-anchored bands** — the red stripes are `SagaMapDecoration.atLevel`:
-  aligned to a level id rather than a pixel coordinate, spanning the chunk's
-  full width and ignoring the path's lateral wander. The round scenery is
-  tinted from `SagaChunkContext.dominantBiomeId`, which the decoration builder
-  now receives.
-- **Host-owned data on a node** — the dark stripe on the second node is drawn
-  from a `bookmarked` flag the app stored in `LevelProgress.extra`. The package
-  persists it and never interprets it.
-- **Stars without a loop** — the banner's amber pips are
-  `SagaProgressStars.starsInRange` over that chunk's levels, read straight off
-  the `SagaChunkContext` handed to `episodeHeaderBuilder`.
-
-> These are golden-test renders, so decorations sit above the background layer
-> and below the path and nodes exactly as the package draws them. Note that a
-> chunk paints its own base background when `backgroundConfig` is
-> `SagaMapBackgroundConfig.none()`, which covers decorations — give the map a
-> background layer when you use scenery.
-
-Run the demo (`cd example && flutter run`) for the whole feature set live: a
-walking character, pinch zoom, scenery, episode banners, parallax, gates, and a
-control panel to toggle each one.
+| Walked path & character | Host-defined realms | Replay modes (`2.1.0`) | Horizontal curved seam |
+| --- | --- | --- | --- |
+| ![Completed levels lit with stars](docs/screenshots/demo_2_0_0_walked_path.png) | ![Five host realms with ambient tint](docs/screenshots/demo_2_0_0_host_realms.png) | ![Replay modes with distinct rings](docs/screenshots/demo_2_1_0_replay_modes.png) | ![Curved horizontal path](docs/screenshots/curved_path_horizontal.png) |
 
 ## Installation
 
@@ -166,7 +92,8 @@ class WorldMapScreen extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                '${level.id}',
+                // Ids are zero-based; players count from one.
+                '${level.id + 1}',
                 style: const TextStyle(color: Colors.white),
               ),
             ),
@@ -456,6 +383,10 @@ MapChunkWidget(
 
 ### Path roundness
 
+| Curved path (vertical) | Walked vs. upcoming |
+| --- | --- |
+| ![Curved vertical path](docs/screenshots/curved_path_vertical.png) | ![Walked path lit up](docs/screenshots/walked_path.png) |
+
 `pathCurvature` runs from `0` — straight lines between nodes, the default — to
 `1`, a fully rounded spline in the style of a casual world map.
 
@@ -677,6 +608,10 @@ even with an `inventory` injected, and `executeAndPersist` without one throws a
 
 ### Custom rewards
 
+| Injected boss rule and loot table |
+| --- |
+| ![Square boss nodes every fifth level with custom drop](docs/screenshots/demo_2_0_0_custom_rewards.png) |
+
 Both halves of the reward decision are injected. `bossRule` picks which levels
 drop; `lootTable` picks what they drop from. Omit either and you get the
 package's own default, so `const CompleteLevelUseCase()` behaves as it always
@@ -816,6 +751,15 @@ SagaSpriteAnimation(
 
 ### Walked path, scenery, headers, parallax, gates
 
+| Level-anchored bands & scenery | Episode header from chunk context |
+| --- | --- |
+| ![atLevel bands, biome-tinted scenery and an extra-driven bookmark](docs/screenshots/features_1_1_0_decorations.png) | ![Episode header reporting stars earned in the chunk](docs/screenshots/features_1_1_0_episode_header.png) |
+
+> Decorations sit above the background layer and below the path and nodes. A
+> chunk paints its own base background when `backgroundConfig` is
+> `SagaMapBackgroundConfig.none()`, which covers decorations — give the map a
+> background layer when using scenery.
+
 ```dart
 SagaInfiniteMapView(
   // Bright behind the player, dim ahead — set the theme's upcoming colours and:
@@ -859,6 +803,10 @@ SagaInfiniteMapView(
 ```
 
 ### Biomes
+
+| Host-defined realms | The realm turning over | Built-in biomes (span 50) |
+| --- | --- | --- |
+| ![Five host realms, each with its own colour and ambient wash](docs/screenshots/demo_2_0_0_host_realms.png) | ![The biome changing every ten levels](docs/screenshots/demo_2_0_0_realm_cycle.png) | ![One biome across the whole stretch](docs/screenshots/demo_2_0_0_builtin_biomes.png) |
 
 The generator cycles through `SagaMapConfig.biomeIds`. It defaults to the
 built-in three, so omitting it produces exactly the biome sequence 1.x did.
@@ -1055,6 +1003,10 @@ if you kept them in `extra` before.
 
 ### Star economy
 
+| Paying a star toll to open a gate |
+| --- |
+| ![Stars spent on opening a gate toll](docs/screenshots/demo_2_1_0_star_toll.png) |
+
 Earned stars are `totalStars`; `spentStars` is the other half of the ledger, and
 `availableStars` is what is left.
 
@@ -1077,6 +1029,10 @@ would, and `fromJson` clamps a tampered save into range. Alternate-mode scores
 are not part of `totalStars`, so they cannot be spent.
 
 ### Replay modes
+
+| Replay modes on the map | Mode scores side by side |
+| --- | --- |
+| ![Replay modes with distinct rings](docs/screenshots/demo_2_1_0_replay_modes.png) | ![Long-press dialog showing default and hard scores](docs/screenshots/demo_2_1_0_level_scores.png) |
 
 The same level under different rules keeps a score per mode. The default mode is
 `null` and its score stays in `stars`; every other mode has its own entry in
@@ -1110,6 +1066,10 @@ Mode ids `''`, whitespace-only and `'default'` throw an `ArgumentError`: they
 would name the default mode, which is `null`.
 
 ## Example App
+
+| 2.0.0 feature toggles | 2.1.0 economy toggles |
+| --- | --- |
+| ![The 2.0.0 switches](docs/screenshots/demo_2_0_0_feature_sheet.png) | ![Economy controls with pity rule](docs/screenshots/demo_2_1_0_feature_sheet.png) |
 
 See [`example/lib/main.dart`](example/lib/main.dart) for a full showcase:
 

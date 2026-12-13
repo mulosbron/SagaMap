@@ -429,6 +429,25 @@ void main() {
       expect(progress.levels[0]?.levelId, 0);
       expect(progress.levels[0]?.stars, 3);
     });
+
+    test(
+        'non-string keys in untyped extra maps are skipped instead of throwing',
+        () {
+      final progress = SagaProgress.fromJson({
+        'currentMaxUnlockedLevelId': 1,
+        'extra': <dynamic, dynamic>{1: 'bad', 'valid': true},
+        'levels': {
+          '0': {
+            'levelId': 0,
+            'state': 'completed',
+            'stars': 2,
+            'extra': <dynamic, dynamic>{42: 'bad', 'bookmarked': true},
+          },
+        },
+      });
+      expect(progress.extra, {'valid': true});
+      expect(progress.levels[0]?.extra, {'bookmarked': true});
+    });
   });
 
   group('A-14 — SagaProgress is compared by value', () {

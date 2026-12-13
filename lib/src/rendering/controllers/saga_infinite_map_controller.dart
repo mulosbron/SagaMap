@@ -44,6 +44,7 @@ class SagaInfiniteMapController extends ChangeNotifier {
   Object? _lastError;
   int _nextChunkIndex = 0;
   int _lastRequestedIndex = 0;
+  int _generation = 0;
   bool _disposed = false;
 
   SagaInfiniteMapController({
@@ -125,7 +126,8 @@ class SagaInfiniteMapController extends ChangeNotifier {
 
   /// Loads more chunks according to controller strategy.
   Future<void> loadMore({int? count}) async {
-    if (_isLoading || hasReachedEnd) return;
+    if (_disposed || _isLoading || hasReachedEnd) return;
+    final generation = _generation;
     _isLoading = true;
     _lastError = null;
     notifyListeners();
@@ -141,15 +143,19 @@ class SagaInfiniteMapController extends ChangeNotifier {
       for (var i = 0; i < targetCount; i++) {
         final index = _nextChunkIndex;
         final levels = await chunkLoader(index, sectionsPerChunk);
+        if (_disposed || _generation != generation) return;
         _chunks[index] = levels;
         _nextChunkIndex++;
       }
       _evictIfNeeded();
     } catch (error) {
+      if (_disposed || _generation != generation) return;
       _lastError = error;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_disposed && _generation == generation) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -195,11 +201,12 @@ class SagaInfiniteMapController extends ChangeNotifier {
 
   void _scheduleReload(int chunkIndex) {
     if (_disposed || !_reloading.add(chunkIndex)) return;
+    final generation = _generation;
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      if (_disposed) return;
+      if (_disposed || _generation != generation) return;
       try {
         final levels = await chunkLoader(chunkIndex, sectionsPerChunk);
-        if (_disposed) return;
+        if (_disposed || _generation != generation) return;
         _chunks[chunkIndex] = levels;
         // Eviction must run here too, not only in `loadMore`: once
         // `maxChunkCount` is reached, `loadMore` short-circuits and would never
@@ -209,12 +216,14 @@ class SagaInfiniteMapController extends ChangeNotifier {
         // and prunes the far chunks instead.
         _evictIfNeeded();
       } catch (error) {
-        if (_disposed) return;
+        if (_disposed || _generation != generation) return;
         _lastError = error;
       } finally {
-        _reloading.remove(chunkIndex);
+        if (_generation == generation) {
+          _reloading.remove(chunkIndex);
+        }
       }
-      if (!_disposed) notifyListeners();
+      if (!_disposed && _generation == generation) notifyListeners();
     });
   }
 
@@ -232,6 +241,8 @@ class SagaInfiniteMapController extends ChangeNotifier {
 
   /// Clears loaded chunks and returns to initial state.
   void reset() {
+    if (_disposed) return;
+    _generation++;
     _chunks.clear();
     _reloading.clear();
     _requestedSinceEviction.clear();

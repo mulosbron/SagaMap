@@ -95,6 +95,6 @@ for f in glob.glob('docs/screenshots/demo_*.png'):
 "
 ```
 
-That step took the seven 2.0.0 screenshots from 1081 KB to 160 KB. If it is
-skipped, `dart pub publish --dry-run` will show the archive growing by roughly
-a megabyte.
+That step took the seven 2.0.0 screenshots from 1081 KB to 160 KB. Because
+`docs/` is excluded by `.pubignore`, skipping it does not affect the published
+pub archive, but it does bloat the git repository by roughly a megabyte.

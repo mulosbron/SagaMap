@@ -914,8 +914,8 @@ class _SagaMapDemoState extends State<SagaMapDemo>
 
     return Padding(
       padding: _axis == SagaMapPathAxis.vertical
-          ? const EdgeInsets.symmetric(vertical: 12)
-          : const EdgeInsets.symmetric(horizontal: 12),
+          ? const EdgeInsets.fromLTRB(0, 12, 0, 28)
+          : const EdgeInsets.fromLTRB(12, 0, 28, 0),
       child: Center(child: banner),
     );
   }
@@ -948,11 +948,6 @@ class _SagaMapDemoState extends State<SagaMapDemo>
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openControls,
-        icon: const Icon(Icons.tune),
-        label: const Text('Features'),
-      ),
     );
   }
 
@@ -965,6 +960,7 @@ class _SagaMapDemoState extends State<SagaMapDemo>
       chunkSpanNormalized: _mapConfig.spanForLevelCount(_levelsPerChunk),
       // Centres the generated zig-zag band identically in every chunk.
       lateralBounds: _mapConfig.lateralBounds,
+      alongEdgeInsetFraction: 0.07,
       biomeThemeResolver: const _DemoBiomeTheme(),
       responsiveResolver: _responsiveResolver,
       backgroundConfig: _backgroundConfig,
@@ -976,6 +972,9 @@ class _SagaMapDemoState extends State<SagaMapDemo>
       // Scenery, banners, depth. 1.1.0 context-aware builders.
       chunkDecorationBuilder: _buildScenery,
       chunkEpisodeHeaderBuilder: _buildEpisodeHeader,
+      episodeHeaderExtent: _showEpisodeHeaders
+          ? (_axis == SagaMapPathAxis.vertical ? 84 : 146)
+          : 0,
       parallaxBackground: _parallaxLayer,
       parallaxFactor: 0.35,
 
@@ -995,6 +994,7 @@ class _SagaMapDemoState extends State<SagaMapDemo>
       character: SagaCharacter(
         controller: _character,
         size: const Size(44, 58),
+        offset: const Offset(0, -18),
         builder: _buildCharacter,
         semanticsLabel: 'Player',
       ),
@@ -1026,26 +1026,48 @@ class _SagaMapDemoState extends State<SagaMapDemo>
     );
   }
 
-  /// A one-line readout of what the map is currently doing.
+  /// A compact readout of what the map is currently doing, paired with the
+  /// feature sheet trigger so the button never overlaps status text.
   Widget _buildStatusBar() {
     return Container(
       width: double.infinity,
-      color: Colors.black54,
+      color: Colors.black87,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(_status, style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 2),
-          Text(
-            'seed $_seed · episode $_currentEpisode · '
-            'reached L$_lastReachedLevel · '
-            '★ ${_progress.availableStars}/${_progress.totalStars} · '
-            'items ${_inventory.length} · '
-            '${_playMode == DemoPlayMode.hard ? 'hard · ' : ''}'
-            'zoom ${_zoom.toStringAsFixed(2)} · '
-            '${_axis == SagaMapPathAxis.vertical ? 'vertical' : 'horizontal'}',
-            style: const TextStyle(fontSize: 11, color: Colors.white70),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _status,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'seed $_seed · ep $_currentEpisode · '
+                  'L$_lastReachedLevel · '
+                  '★ ${_progress.availableStars}/${_progress.totalStars} · '
+                  'items ${_inventory.length} · '
+                  '${_playMode == DemoPlayMode.hard ? 'hard · ' : ''}'
+                  'zoom ${_zoom.toStringAsFixed(2)} · '
+                  '${_axis == SagaMapPathAxis.vertical ? 'vertical' : 'horizontal'}',
+                  style: const TextStyle(fontSize: 11, color: Colors.white70),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          FilledButton.tonalIcon(
+            onPressed: _openControls,
+            icon: const Icon(Icons.tune, size: 18),
+            label: const Text('Features'),
           ),
         ],
       ),

@@ -192,6 +192,7 @@ void main() {
               chunkExtent: 720,
               chunkSpanNormalized: 1.0,
               lateralBounds: _config.lateralBounds,
+              alongEdgeInsetFraction: 0.06,
               pathCurvature: 0.85,
               pathProgressPosition: 1.0,
               // A real background layer, so the chunk painter does not fill
@@ -247,11 +248,14 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         home: Scaffold(
+          backgroundColor: const Color(0xFF1F421B),
           body: SagaInfiniteMapView(
             controller: controller,
             chunkExtent: 720,
             chunkSpanNormalized: 1.0,
             lateralBounds: _config.lateralBounds,
+            alongEdgeInsetFraction: 0.08,
+            episodeHeaderExtent: 64,
             pathCurvature: 0.85,
             backgroundConfig: const SagaMapBackgroundConfig.color(
               color: Color(0xFF2D5A27),

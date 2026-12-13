@@ -77,12 +77,20 @@ void main() {
     await tester.tap(find.text('Features'));
     await tester.pumpAndSettle();
 
+    final sheetList = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    );
     for (final label in const [
       'Decorations',
       'Episode headers',
       'Parallax background',
     ]) {
-      await tester.tap(find.text(label));
+      final tile = find.widgetWithText(SwitchListTile, label);
+      await tester.scrollUntilVisible(tile, 120, scrollable: sheetList.first);
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
       await tester.pumpAndSettle();
     }
 

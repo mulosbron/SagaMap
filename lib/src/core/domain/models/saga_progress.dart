@@ -221,7 +221,11 @@ class SagaProgress {
     if (extraRaw is Map<String, dynamic>) {
       extra = Map<String, dynamic>.from(extraRaw);
     } else if (extraRaw is Map) {
-      extra = Map<String, dynamic>.from(extraRaw);
+      for (final entry in extraRaw.entries) {
+        if (entry.key is String) {
+          extra[entry.key as String] = entry.value;
+        }
+      }
     }
 
     // An empty level map means "uninitialised", not "deliberately empty", and

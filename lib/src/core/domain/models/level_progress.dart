@@ -115,7 +115,11 @@ class LevelProgress {
     if (extraRaw is Map<String, dynamic>) {
       extra = Map<String, dynamic>.from(extraRaw);
     } else if (extraRaw is Map) {
-      extra = Map<String, dynamic>.from(extraRaw);
+      for (final entry in extraRaw.entries) {
+        if (entry.key is String) {
+          extra[entry.key as String] = entry.value;
+        }
+      }
     }
 
     // A wrong-typed map reads as no modes played. Inside a well-typed one each

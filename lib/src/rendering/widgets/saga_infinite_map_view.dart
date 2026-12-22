@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../core/domain/models/level_data.dart';
 import '../../core/domain/models/level_progress.dart';
@@ -28,6 +28,7 @@ import 'saga_map_view_internals.dart';
 import '../interaction/saga_node_interaction_policy.dart';
 import '../theme/saga_biome_theme_resolver.dart';
 import 'map_chunk_widget.dart';
+import 'saga_loading_indicator.dart';
 
 /// Node builder signature used by [SagaInfiniteMapView].
 typedef SagaInfiniteNodeBuilder = Widget Function(
@@ -939,7 +940,7 @@ class _SagaInfiniteMapViewState extends State<SagaInfiniteMapView> {
   Widget build(BuildContext context) {
     final count = widget.controller.loadedChunkCount;
     if (count == 0 && widget.controller.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: SagaLoadingIndicator());
     }
     if (count == 0 && widget.controller.lastError != null) {
       return Center(child: Text(_loadErrorText('Failed to load chunks')));
@@ -1149,7 +1150,7 @@ class _SagaInfiniteMapViewState extends State<SagaInfiniteMapView> {
     } else if (widget.controller.hasReachedEnd) {
       child = const Text('Reached configured chunk limit.');
     } else if (widget.controller.isLoading) {
-      child = const CircularProgressIndicator();
+      child = const SagaLoadingIndicator();
     } else {
       child = const SizedBox.shrink();
     }

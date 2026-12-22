@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Builds a background layer for one chunk.
 ///
@@ -78,7 +78,7 @@ class SagaMapBackgroundConfig {
       : kind = SagaMapBackgroundKind.none,
         assetPath = null,
         assetPaths = null,
-        color = Colors.transparent,
+        color = const Color(0x00000000),
         fit = BoxFit.cover,
         alignment = Alignment.center,
         overflowBehavior = SagaMapBackgroundOverflowBehavior.loop,
@@ -100,7 +100,7 @@ class SagaMapBackgroundConfig {
     required this.assetPath,
     this.fit = BoxFit.contain,
     this.alignment = Alignment.center,
-    this.color = Colors.transparent,
+    this.color = const Color(0x00000000),
     this.errorBuilder,
   })  : kind = SagaMapBackgroundKind.imageAsset,
         assetPaths = null,
@@ -111,7 +111,7 @@ class SagaMapBackgroundConfig {
     required this.assetPaths,
     this.fit = BoxFit.contain,
     this.alignment = Alignment.center,
-    this.color = Colors.transparent,
+    this.color = const Color(0x00000000),
     this.overflowBehavior = SagaMapBackgroundOverflowBehavior.loop,
     this.errorBuilder,
   })  : kind = SagaMapBackgroundKind.imageAsset,
@@ -127,7 +127,7 @@ class SagaMapBackgroundConfig {
       : kind = SagaMapBackgroundKind.builder,
         assetPath = null,
         assetPaths = null,
-        color = Colors.transparent,
+        color = const Color(0x00000000),
         fit = BoxFit.cover,
         alignment = Alignment.center,
         overflowBehavior = SagaMapBackgroundOverflowBehavior.loop,

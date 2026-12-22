@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../core/domain/models/resolved_saga_layout.dart';
 import '../../core/domain/models/saga_geometry.dart';

@@ -2,6 +2,16 @@
 
 All notable changes to this package are documented in this file.
 
+## 2.1.2
+
+Patch release for current Flutter and dependency versions. No breaking changes, and the minimum Flutter version is still 3.10.
+
+### Changed
+
+- **No Material dependency in `lib/`:** The package now imports only `package:flutter/widgets.dart`, which clears the `package:flutter/material.dart` deprecation reported since Flutter 3.47. Host apps can keep using Material, Cupertino or neither.
+- **Loading indicator:** `SagaInfiniteMapView` draws its own spinner while chunks load. It takes its color from the ambient `IconTheme` instead of the Material color scheme.
+- **`equatable` 3 support:** The constraint is now `>=2.0.5 <4.0.0`, so both 2.x and 3.x resolve.
+
 ## 2.1.1
 
 Patch release: bug fixes, demo and screenshot polish, documentation improvements, and pub.dev metadata. No breaking changes.

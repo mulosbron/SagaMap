@@ -1,6 +1,6 @@
 name: saga_map
 description: A Flutter package for building responsive world-map level progression UIs with custom host-provided assets.
-version: 2.1.1
+version: 2.1.2
 homepage: https://github.com/mulosbron/SagaMap
 repository: https://github.com/mulosbron/SagaMap
 issue_tracker: https://github.com/mulosbron/SagaMap/issues
@@ -19,7 +19,7 @@ dependencies:
   flutter:
     sdk: flutter
   # equatable + fast_noise: ProceduralBiomeGenerator.
-  equatable: ^2.0.5
+  equatable: ">=2.0.5 <4.0.0"
   fast_noise: ^2.0.0
 
 dev_dependencies:

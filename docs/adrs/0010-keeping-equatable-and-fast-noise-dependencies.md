@@ -64,3 +64,8 @@ the cost (hand-written equality and its tests in three classes).
 - A consumer that supplies its own biome map carries both packages for free.
 - `equatable` keeps a pattern the rest of the package doesn't follow, confined
   to one file; this inconsistency remains (to be revisited in 2.1.0).
+
+## Update (2.1.2)
+
+The `equatable` constraint is now `>=2.0.5 <4.0.0`, so hosts on either major
+version can resolve the package. The decision to keep it is unchanged.

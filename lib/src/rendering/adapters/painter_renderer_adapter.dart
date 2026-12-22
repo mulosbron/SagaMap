@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../contracts/saga_map_render_context.dart';
 import '../contracts/saga_map_renderer.dart';
